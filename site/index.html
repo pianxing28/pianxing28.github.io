@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#EFEEEF">
+<title>片杏作品集</title>
+<meta name="description" content="片杏的影像、写作与互动叙事作品。收录《借刀》《卿》《远山淡影》《哈姆雷特复仇指南》《别无所求》等。">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="moon.css">
+<link rel="stylesheet" href="collection.css">
+<script defer src="works.js"></script>
+<script defer src="catalog.js"></script>
+<script defer src="notes.js"></script>
+<script defer src="moon.js"></script>
+<script defer src="cinema.js"></script>
+<script defer src="hamlet.js"></script>
+<script defer src="lunar.js"></script>
+<script defer src="main.js"></script>
+<script defer src="sync-content.js"></script>
+<script defer src="sync-runtime.js"></script>
+</head>
+<body>
+<header>
+<a class="name" href="#home"><i class="fan" aria-hidden="true"></i><b>片杏</b></a>
+<nav aria-label="栏目"></nav>
+<button class="overview" aria-pressed="false"></button>
+<button id="lang" aria-label="Switch to English"><span>中</span> / EN</button>
+</header>
+<button id="moon" type="button" aria-label="暂停星芒">
+  <span class="halo" aria-hidden="true"></span>
+  <canvas width="168" height="168" aria-hidden="true"></canvas>
+  <span class="orbit" aria-hidden="true">
+    <i class="star"></i><i class="star"></i><i class="star"></i>
+  </span>
+  <span class="moon-hint"></span>
+</button>
+<main></main>
+<footer><a href="#home">片杏</a><small>© 2026</small><a href="#top" id="up">回到卷首</a></footer>
+<dialog aria-labelledby="media-title">
+<div class="bar"><span id="media-title"></span><button id="close" aria-label="关闭">×</button></div>
+<div id="stage"></div>
+<div class="controls"><button id="prev">上一张</button><span></span><button id="next">下一张</button></div>
+</dialog>
+</body></html>

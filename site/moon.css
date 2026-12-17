@@ -1,0 +1,171 @@
+/* Keep a clear sightline for the moon, including when a gallery is open. */
+:root{
+ --sky-height:clamp(84px,6.4vw,106px);
+ --moon-size:clamp(68px,5.5vw,86px);
+ --gutter:max(5.5vw,(100vw - 1570px)/2);
+}
+html{scroll-padding-top:var(--sky-height)}
+/* Lunar navigation — shared sizes and theme */
+nav.lunar{
+ --index-size:16px;--disc:28px;--stop:6px;--gap:40px;
+ --edge:min(40px,2.7vw);--rail:clamp(200px,32vh,360px);
+ --ink:var(--page-ink,var(--ink-main,#3D3B4F));--light:var(--paper,#EFEEEF);
+ position:fixed;z-index:4;left:auto;right:var(--edge);top:50%;transform:translate(50%,-50%);
+ margin:0;display:flex;flex-direction:column;gap:24px;color:var(--ink);width:40px
+}
+nav.lunar svg{display:block;flex:none;width:var(--disc);height:var(--disc)}
+.lunar .lunar-list{width:100%;position:relative}
+nav.lunar .lunar-link{
+ display:grid;place-items:center;position:relative;width:100%;height:var(--gap);
+ padding:0;letter-spacing:normal;color:inherit;transition:color .22s
+}
+nav.lunar [aria-current]::after{content:none}
+nav.lunar .inverse{color:var(--light)}
+.lunar .lunar-link svg,.lunar.progress .lunar-link:before{
+ opacity:.54;transition:opacity .23s,transform .23s,background .23s
+}
+.lunar .lunar-link svg{width:var(--index-size);height:var(--index-size)}
+.lunar .lunar-link[aria-current] svg{opacity:1;transform:scale(1.13)}
+.lunar .lunar-label{
+ position:absolute;right:100%;top:50%;pointer-events:none;
+ background:var(--page-paper,var(--paper));color:var(--ink);
+ padding:3px 8px;font:400 .88rem/1.6 var(--title);letter-spacing:.03em;
+ opacity:0;transform:translate(5px,-50%);transition:opacity .2s,transform .2s
+}
+.lunar .inverse .lunar-label{background:#3D3B4F;color:var(--light)}
+.lunar .lunar-link:is(:hover,:focus-visible) .lunar-label{opacity:1;transform:translate(0,-50%)}
+.lunar .lunar-link:is(:hover,:focus-visible) svg{opacity:.85}
+.lunar :is(a,button):focus-visible{outline:1px solid currentColor;outline-offset:-2px}
+.lunar.progress .lunar-list{height:var(--rail)}
+.lunar.progress .lunar-list:before,.lunar.progress .lunar-list:after{
+ content:"";position:absolute;top:0;bottom:0;width:1px;left:50%;background:currentColor;opacity:.19;pointer-events:none
+}
+.lunar.progress .lunar-list:after{opacity:.78;transform-origin:top;transform:scaleY(var(--read,0))}
+nav.lunar.progress .lunar-link{position:absolute;top:var(--at);transform:translateY(-50%);height:24px;z-index:1}
+.lunar.progress .lunar-link:before{
+ content:"";width:var(--stop);height:var(--stop);border:1px solid currentColor;
+ border-radius:50%;background:var(--page-paper);margin-left:1px
+}
+.lunar.progress .lunar-link:is(.past,[aria-current]):before{background:currentColor;opacity:.55}
+.lunar.progress .lunar-link[aria-current]:before{opacity:1;transform:scale(1.35)}
+.lunar.progress .lunar-link:is(:hover,:focus-visible):before{opacity:1;transform:scale(1.45)}
+.lunar-number{font:12px/1.4 var(--sans);font-variant-numeric:tabular-nums;opacity:.7;text-align:center;width:44px}
+.lunar-toggle,body:has(dialog[open]) nav.lunar{display:none}
+@media(max-width:1050px){nav.lunar{--index-size:14px;--disc:23px;--gap:36px;width:34px}}
+@media(max-width:760px),(max-height:480px){
+ nav.lunar{
+  top:calc(var(--sky-height) + 8px);right:max(6px,env(safe-area-inset-right));transform:none;
+  --disc:20px;--edge:0px;gap:0;color:var(--ink)
+ }
+ nav.lunar>.lunar-toggle{
+  display:grid;place-items:center;background:var(--page-paper);color:inherit;
+  width:40px;height:40px;border-radius:50%;flex:none
+ }
+ nav.lunar>svg,.lunar-number,nav.lunar:not(.open) .lunar-list{display:none}
+ nav.lunar.open .lunar-list{
+  position:absolute;top:44px;right:0;width:max-content;max-width:88vw;
+  height:auto;max-height:calc(100dvh - var(--sky-height) - 80px - env(safe-area-inset-bottom));
+  overflow:auto;overscroll-behavior:contain;padding:6px 14px;background:var(--page-paper);
+  box-shadow:0 3px 14px #24233620
+ }
+ nav.lunar .lunar-list:before,nav.lunar .lunar-list:after,nav.lunar .lunar-link:before{display:none}
+ nav.lunar.open .lunar-link{
+  position:relative;top:auto;transform:none;height:auto;min-height:44px;display:flex;
+  gap:12px;color:inherit;white-space:normal;opacity:.7
+ }
+ nav.lunar.open .lunar-link[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:5px}
+ nav.lunar.open .lunar-label{position:static;opacity:1;transform:none;padding:0;color:inherit;background:none}
+}
+@media(prefers-reduced-motion:reduce){nav.lunar *,nav.lunar *:before{transition:none!important}}
+header{
+ position:sticky;top:0;z-index:5;background:var(--paper);
+ height:var(--sky-height);padding-right:calc(var(--moon-size) + 2.1vw);
+ box-shadow:0 0 0 100vmax var(--paper);clip-path:inset(0 -100vmax)
+}
+dialog .bar{padding-right:calc(var(--moon-size) + 1.5vw);height:var(--sky-height)}
+dialog[open]{padding-top:0}
+#media-title{line-height:1.4}
+#moon{
+ position:fixed;z-index:6;right:var(--gutter);
+ top:calc((var(--sky-height) - var(--moon-size))/2);
+ width:var(--moon-size);height:var(--moon-size);border-radius:50%;
+ display:grid;place-items:center;isolation:isolate;touch-action:manipulation;
+ --gold:#615F74;--glint:#5C4F55;--glow:#D7C6AA99;
+ --disc:57%;
+}
+dialog:not(.index-view,.reading) #moon{--gold:#D7C6AA;--glint:#EFEEEF;--glow:#D7C6AA73}
+#moon>*{grid-area:1/1;pointer-events:none}
+#moon canvas{
+ width:var(--disc);height:var(--disc);border-radius:50%;transform:rotate(-21deg);
+ box-shadow:0 0 0 .65px #615F74bd,0 0 9px #D7C6AA6e,0 1px 4px #5C4F552b
+}
+.halo{position:absolute;inset:-9%;border-radius:50%;background:radial-gradient(circle,var(--glow) 15%,transparent 66%);opacity:.64;transition:opacity .55s,transform .55s}
+#moon:hover .halo,#moon:focus-visible .halo{opacity:1;transform:scale(1.13)}
+#moon::before,#moon::after,.orbit,.orbit::before,.orbit::after{
+ content:"";position:absolute;border-radius:50%;pointer-events:none
+}
+#moon::before{inset:12%;border:1px solid var(--gold);opacity:.28}
+#moon::after{inset:4%;background:repeating-conic-gradient(var(--gold) 0 1.25deg,transparent 1.25deg 15deg);mask:radial-gradient(transparent 63%,#000 64% 68%,transparent 69%);opacity:.43}
+.orbit{inset:0;animation:revolve 26s linear infinite}
+.orbit::before{
+ inset:11.3%;background:conic-gradient(from 300deg,transparent,var(--gold) 60deg,transparent 64deg 155deg,var(--gold) 211deg,transparent 214deg);
+ mask:radial-gradient(transparent 64%,black 67%,transparent 71%)
+}
+.orbit::after{inset:0;animation:revolve 40s linear infinite reverse;
+ background:radial-gradient(circle at 20% 21%,var(--glint) 0 1px,transparent 1.7px),
+ radial-gradient(circle at 89% 31%,var(--gold) 0 1.3px,transparent 1.9px),
+ radial-gradient(circle at 78% 81%,var(--glint) 0 1px,transparent 1.4px)}
+.star{display:block;position:absolute;left:50%;top:12%;width:18%;aspect-ratio:1;translate:-50% -50%;filter:drop-shadow(0 0 3px var(--glow));animation:scintillate 4.3s ease-in-out infinite}
+.star::before,.star::after{position:absolute;content:"";inset:0;background:var(--glint);clip-path:polygon(50% 0,60% 36%,69% 44%,100% 50%,69% 56%,60% 64%,50% 100%,40% 64%,31% 56%,0 50%,31% 44%,40% 36%)}
+.star::after{transform:rotate(45deg) scale(.5);opacity:.72}
+.star:nth-child(2){width:12%;left:30%;top:82%;animation-delay:-2.3s}
+.star:nth-child(3){width:8%;left:86%;top:62%;animation-delay:-1s}
+#moon .moon-hint{
+ position:absolute;right:0;top:calc(100% + 5px);padding:5px 11px;border-radius:2px;
+ background:#3D3B4F;color:#EFEEEF;font:400 .81rem/1.65 var(--sans);
+ white-space:nowrap;opacity:0;transform:translateY(-3px);transition:opacity .2s,transform .25s
+}
+#moon:focus-visible .moon-hint,#moon.show-hint .moon-hint{opacity:1;transform:none}
+@media(hover:hover){#moon:hover .moon-hint{opacity:1;transform:none;transition-delay:.45s}}
+#moon[data-still] .orbit,#moon[data-still] .orbit::after,#moon[data-still] .star{animation-play-state:paused}
+@keyframes revolve{to{transform:rotate(1turn)}}
+@keyframes scintillate{0%,100%{opacity:.68;scale:.81}54%{opacity:1;scale:1.15}}
+@media(max-width:1020px){
+ header{gap:2vw}
+ #lang{padding-left:1.6vw}
+}
+@media(max-width:860px){
+ :root{--sky-height:74px;--moon-size:60px}
+ header{min-height:var(--sky-height)}
+ header nav{gap:2.2vw;left:47%}
+}
+@media(max-width:660px){
+ :root{--sky-height:68px;--moon-size:53px;--gutter:3vw}
+ header,html:lang(en) header{gap:2.4vw;min-height:var(--sky-height);padding-right:var(--moon-size)}
+ header nav,html:lang(en) header nav{gap:3vw}
+ header .name .fan{display:none}
+ header .name b{font-size:1.1rem}
+ html:lang(en) header .name .fan{display:block}
+ header #lang{padding:0}
+ header .overview{padding-inline:1px}
+ dialog .bar{padding-right:var(--moon-size)}
+ #media-title{font-size:.9rem}
+}
+@media(max-width:425px){
+ html:lang(en) header .name{display:none}
+ html:lang(en) header nav{margin:0 auto 0 0}
+}
+@media(max-width:399px){
+ :root{--moon-size:48px;--sky-height:62px;--gutter:2vw}
+ header,html:lang(en) header{gap:2.3vw}
+ header nav,html:lang(en) header nav{gap:2.4vw}
+ header nav a,header #lang{letter-spacing:0;font-size:.82rem}
+ header .name b{letter-spacing:0}
+}
+@media(max-width:355px){
+ header,html:lang(en) header{gap:2vw;width:94%;padding-right:calc(var(--moon-size) - 2px)}
+ header nav,html:lang(en) header nav{gap:2.2vw}
+ header .name b{font-size:.95rem;white-space:nowrap}
+ header nav a,header #lang,html:lang(en) header nav a{font-size:.78rem}
+}
+@media(prefers-reduced-motion:reduce){.orbit::after{animation:none}}
