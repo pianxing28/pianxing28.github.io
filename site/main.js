@@ -15,7 +15,7 @@ let slide=0, gallery=[], current=0, active, page='', originScroll=0
 const t = (zh,english)=>en?english:zh
 const author = ()=>t('片杏','Jingwen XIONG')
 const label = pair => pair[en]
-const src = n => 'media/'+n+(n==='hamlet-light'?'.jpg':'.webp')
+const src = n => 'media/'+n+'.webp'
 const phases = {
  works:[.16,.285,.42,.58,.84],
  films:.36, games:.58, archive:.75,
@@ -273,7 +273,7 @@ function render(changeLang=false){
 function viewImage(i){
  current=(i+gallery.length)%gallery.length
  const item=gallery[current]
- stage.innerHTML=String(item).startsWith('ham-art-')?`<img style="background:white" src="media/${item}.png" alt="${label(findWork('hamlet').artNames[Number(item.slice(8))])}">`:String(item).startsWith('pages/')?`<img src="${item}" alt="${$('#media-title').textContent} ${current+1}">`:picture(item,$('#media-title').textContent,true)
+ stage.innerHTML=String(item).startsWith('ham-art-')?`<img style="background:white" src="media/${item}.webp" alt="${label(findWork('hamlet').artNames[Number(item.slice(8))])}">`:String(item).startsWith('pages/')?`<img src="${item}" alt="${$('#media-title').textContent} ${current+1}">`:picture(item,$('#media-title').textContent,true)
  stage.classList.remove('zoom')
  stage.scrollTo(0,0)
  $('.controls span').textContent=(current+1)+' / '+gallery.length

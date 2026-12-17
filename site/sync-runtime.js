@@ -1,4 +1,4 @@
-// Applies the approved editing draft to the live portfolio while preserving its interactions.
+// Applies translated text and artwork URLs once, then limits updates to changed DOM regions.
 (()=>{
  const data=window.PIANXING_SYNC
  if(!data)return
@@ -20,29 +20,46 @@
   const lang=document.documentElement.lang==='en'?1:0
   return `${lang}|${scope}|${state}|${pathOf(node,root)}|${value}`
  }
- // In the editor, expose the baseline without writing over live input.
  const editing=document.currentScript.hasAttribute('data-editor')
  const lookup=k=>data.texts[k]??textByPosition[k?.split('|').slice(0,4).join('|')]
  if(editing)window.pianxingEditorBaseline=lookup
- const applyText=()=>{
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
-  let node
-  while(node=walker.nextNode()){
-   if(!node.data.trim()||node.parentElement.closest('portfolio-editor'))continue
-   const v=lookup(keyFor(node,node.data))
-   if(v!==undefined)node.data=v
+ const apply=root=>{
+  if(!editing){
+   const nodes=[]
+   if(root.nodeType===3)nodes.push(root)
+   else{
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
+    let node
+    while(node=walker.nextNode())nodes.push(node)
+   }
+   for(const node of nodes){
+    if(!node.data.trim()||node.parentElement?.closest('portfolio-editor'))continue
+    const value=lookup(keyFor(node,node.data))
+    if(value!==undefined)node.data=value
+   }
   }
+  if(root.nodeType!==1&&root.nodeType!==9)return
+  if(root.matches?.('img,video[poster]'))updateImage(root)
+  root.querySelectorAll?.('img,video[poster]').forEach(updateImage)
  }
- const apply=()=>{
-  if(!editing)applyText()
-  for(const img of document.querySelectorAll('img,video[poster]')){
-   const attr=img.matches('video')?'poster':'src',src=img.getAttribute(attr),next=data.images[src]
-   if(next)img.setAttribute(attr,next)
-  }
+ const updateImage=img=>{
+  const attr=img.matches('video')?'poster':'src',src=img.getAttribute(attr),next=data.images[src]
+  if(next)img.setAttribute(attr,next)
  }
- let scheduled=false
- const schedule=()=>{if(scheduled)return;scheduled=true;queueMicrotask(()=>{scheduled=false;apply()})}
- new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true})
- apply()
- window.addEventListener('hashchange',schedule)
+ apply(document.body)
+ let scheduled=false,added=new Set()
+ const observer=new MutationObserver(records=>{
+  for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1||node.nodeType===3)added.add(node)
+  if(scheduled)return
+  scheduled=true
+  queueMicrotask(()=>{
+   scheduled=false
+   const roots=[...added];added.clear()
+   roots.forEach(root=>apply(root))
+  })
+ })
+ observer.observe(document.body,{childList:true,subtree:true})
+ window.addEventListener('hashchange',()=>{
+  if(!editing)apply(document.querySelector('main'))
+ })
 })()

@@ -3,10 +3,10 @@ function hamletStage(){
  <div class="veil-tools">
  <button disabled data-unveil>${t('全部揭开','Reveal all')}</button>
  <button disabled data-restore>${t('重置','Reset')}</button></div>
- <div class="veil-art"><img src="media/hamlet-light.jpg" draggable="false" alt="${t('金色舞台上的王子','Prince on the golden stage')}">
+ <div class="veil-art"><img src="media/hamlet-light.webp" draggable="false" alt="${t('金色舞台上的王子','Prince on the golden stage')}">
  <canvas width="1920" height="1080" aria-label="${t('涂抹后，暗色舞台上显出倒下的王子','Paint to reveal the fallen prince on a dark stage')}"></canvas><span class="veil-hint" aria-live="polite">${t('按住拖动，擦开舞台的另一面','Drag across the stage to reveal the other side')}</span></div></section>`
 }
-function initHamlet(darkSource='media/hamlet-dark.jpg'){
+function initHamlet(darkSource='media/hamlet-dark.webp'){
  const box=$('.veil'), canvas=box.querySelector('canvas'), ctx=canvas.getContext('2d')
  const reveal=box.querySelector('[data-unveil]'),reset=box.querySelector('[data-restore]')
  const dark=new Image()
