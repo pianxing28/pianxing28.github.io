@@ -51,7 +51,7 @@ function updateMoon(){
   moon.set(section==='works'?phases.works[slide]:phases[section])
  })
 }
-window.addEventListener('scroll',updateMoon,{passive:true})
+window.addEventListener('scroll',()=>{if(!active&&!dialog.open)updateMoon()},{passive:true})
 window.addEventListener('resize',updateMoon)
 dialog.addEventListener('close',updateMoon)
 const teasers = [
@@ -61,7 +61,8 @@ const teasers = [
  ['春日庭院里，他们一起放过一只纸鸢。那时她还不知道，眼前的青年将成为皇帝。','They flew a kite together one spring. She did not know the young man beside her would become emperor.'],
  findWork('outrun').description
 ]
-const picture = (id,alt,eager=false) => `<img src="${src(id)}" alt="${alt}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">`
+const preview = file => document.documentElement.hasAttribute('data-previews') ? 'preview/'+file : file
+const picture = (id,alt,eager=false,small=false) => `<img src="${small?preview(src(id)):src(id)}" alt="${alt}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">`
 const play = '<i class="play" aria-hidden="true"></i>'
 function filmControl(w,index,attrs,content,fallback){
  const url=filmUrl(w.slug,index)
@@ -79,7 +80,7 @@ function filmActions(w){
 }
 function card(w){
  return `<div class="work">
-  <div class="frame">${picture(w.cover,'')}</div>
+  <div class="frame">${picture(w.cover,'',false,true)}</div>
   <div class="caption"><h3><a href="#${w.slug}">${label(w.title)}</a></h3>
   ${w.video?filmControl(w,0,`class="watch" aria-label="${filmLabel(w,0)}" title="${filmLabel(w,0)}"`,play):''}
   <span>${label(w.genre)}</span></div>
@@ -101,7 +102,7 @@ function pageList(w){
   const pages=publicationPages(book)
   return `<section class="folio-pages">${heading(id,cn,eng)}
   <div class="book-info">PDF　/　${count} ${t('页',count===1?'page':'pages')}　·　${t('点击页面放大阅读','Select a page to enlarge')}</div>
-  ${pages.map((file,i)=>`<button data-book="${id}" data-page="${i}"><img style="aspect-ratio:auto ${id==='outrun'?'8/3':id==='wok'&&!i?'1.414':id==='wok'||id==='limitless'?'2':'16/9'}" loading="lazy" decoding="async" src="${file}" alt="${t(cn,eng)} · ${i+1} / ${count}"></button>`).join('')}</section>`
+  ${pages.map((file,i)=>`<button data-book="${id}" data-page="${i}"><img style="aspect-ratio:auto ${id==='outrun'?'8/3':id==='wok'&&!i?'1.414':id==='wok'||id==='limitless'?'2':'16/9'}" loading="lazy" decoding="async" src="${preview(file)}" alt="${t(cn,eng)} · ${i+1} / ${count}"></button>`).join('')}</section>`
  }).join('')
 }
 function heading(id,zh,eng){
@@ -223,7 +224,7 @@ function detailScreen(w){
   `${poster}<span>${play}${label(w.video)}　${w.duration}</span>`)
  const secondary=films[w.slug].slice(1).map(([,cn,eng,duration],i)=>
   filmControl(w,i+1,'class="film-action"',`${play}${t(cn,eng)}<time>${duration}</time>`)).join('')
- return secondary?`<div>${primary}<div class="actions film-alternatives">${secondary}</div></div>`:primary
+ return secondary?`<div class="film-screen">${primary}<div class="actions film-alternatives">${secondary}</div></div>`:primary
 }
 function detail(w){
  const group=categoryFor(w)

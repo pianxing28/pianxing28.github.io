@@ -3,7 +3,7 @@ const lunarNavigation=(()=>{
  const phases=[.125,.25,.5,.875]
  const rules=[
   ['.detailHead','intro','作品首页','Overview'],
-  ['.screen','media','封面','Cover'],
+  ['.screen,.film-screen','media','封面','Cover'],
   ['.veil','stage','互动舞台','Interactive stage'],
   ['.folio-pages','folio'],
   ['.story','story','作品简介','About the work'],
@@ -58,7 +58,11 @@ const lunarNavigation=(()=>{
   const number=make('span','lunar-number',nav)
   const digits=document.createTextNode('00%')
   number.append(digits)
+  let previous=-1
   return {list,update(p){
+   p=Math.round(p*1000)/1000
+   if(previous===p)return
+   previous=p
    draw(p)
    list.style.setProperty('--read',p)
    const value=String(p===1?100:Math.min(99,Math.round(p*100))).padStart(2,'0')+'%'
@@ -151,13 +155,13 @@ const lunarNavigation=(()=>{
    }else{
     const line=Math.max(header.offsetHeight+4,innerHeight*.35)
     const film=document.getElementById('films').getBoundingClientRect()
-    items.forEach((item,k)=>{
-     if(item.el.getBoundingClientRect().top<=line)i=k
-     if(!compact.matches){
-      const rect=item.a.getBoundingClientRect(),mid=rect.top+rect.height/2
-      item.a.classList.toggle('inverse',mid>=film.top&&mid<film.bottom)
-     }
-    })
+    const positions=items.map(item=>item.el.getBoundingClientRect().top)
+    const inverse=!compact.matches?items.map(item=>{
+     const rect=item.a.getBoundingClientRect(),mid=rect.top+rect.height/2
+     return mid>=film.top&&mid<film.bottom
+    }):null
+    positions.forEach((top,k)=>{if(top<=line)i=k})
+    if(inverse)items.forEach((item,k)=>item.a.classList.toggle('inverse',inverse[k]))
     if(p===1)i=items.length-1
     if(i!==selected)mobileMoon(phases[i])
    }
@@ -196,7 +200,7 @@ const lunarNavigation=(()=>{
   for(const event of ['wheel','touchstart','pointerdown','keydown'])on(window,event,cancel,true)
   on(window,'resize',invalidate)
   on(compact,'change',()=>{expand(false);invalidate()})
-  on(main,'load',invalidate,true)
+  // ResizeObserver already tracks image-driven size changes.
   on(main,'loadedmetadata',invalidate,true)
   const observer=new ResizeObserver(invalidate)
   for(const el of [document.body,header,main,...items.map(x=>x.el)])observer.observe(el)

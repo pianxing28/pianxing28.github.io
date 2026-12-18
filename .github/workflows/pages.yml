@@ -19,6 +19,11 @@ jobs:
       - name: Stage website and local gameplay videos
         run: |
           rsync -a --include='/media/outrun.mp4' --include='/media/canary.mp4' --exclude='*.mp4' site/ pages-dist/
+      - name: Prepare responsive images and inline startup assets
+        run: |
+          python3 -m venv runner-env
+          runner-env/bin/pip install pillow
+          runner-env/bin/python build.py pages-dist
       - uses: actions/upload-pages-artifact@v3
         with:
           path: pages-dist
