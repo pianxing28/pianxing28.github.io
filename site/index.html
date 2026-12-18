@@ -7,6 +7,16 @@
 <meta name="theme-color" content="#EFEEEF">
 <title>片杏作品集</title>
 <meta name="description" content="片杏的影像、写作与互动叙事作品。收录《借刀》《卿》《远山淡影》《哈姆雷特复仇指南》《别无所求》等。">
+<script>
+if (/^#?(?:home|works)?$/.test(location.hash)) {
+ const hero = document.createElement('link')
+ hero.rel = 'preload'
+ hero.as = 'image'
+ hero.href = 'media/665.webp'
+ hero.fetchPriority = 'high'
+ document.head.append(hero)
+}
+</script>
 <link rel="stylesheet" href="style.css?v=4">
 <link rel="stylesheet" href="moon.css">
 <link rel="stylesheet" href="collection.css?v=3">
