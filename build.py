@@ -10,9 +10,12 @@ def inline(m):
     code=path.read_text(encoding='utf8')
     if path.name=='main.js':
         frames=code.split('const frames = [',1)[1].split('\n]',1)[0]
+        sync=(root/'sync-content.js').read_text(encoding='utf8')
+        images=json.JSONDecoder().raw_decode(sync[sync.index('{'):])[0]['images']
         previews={}
         for name in re.findall(r"\['?([\w-]+)'?,",frames):
             file=f'media/{name}.webp'
+            file=images.get(file,file)
             with Image.open(root/file) as im:
                 im.thumbnail((200,160),Image.Resampling.LANCZOS)
                 buf=io.BytesIO()
