@@ -347,3 +347,6 @@ html:lang(en) .strip button,html:lang(en) .tabs button,html:lang(en) .steps butt
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .intro h1.outrun{font-size:clamp(2rem,4vw,4rem);letter-spacing:.025em}
+
+html:lang(en) body[data-project="hills"] .note p{white-space:pre-line}
+html:lang(en) body[data-project="hills"] .note p:empty{display:none}
