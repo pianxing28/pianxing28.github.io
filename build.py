@@ -1,5 +1,5 @@
 from pathlib import Path
-import sys,re
+import sys,re,io,json,base64
 from PIL import Image
 root=Path(sys.argv[1])
 index=root/'index.html'
@@ -8,6 +8,18 @@ scripts=[]
 def inline(m):
     path=root/m[1]
     code=path.read_text(encoding='utf8')
+    if path.name=='main.js':
+        frames=code.split('const frames = [',1)[1].split('\n]',1)[0]
+        previews={}
+        for name in re.findall(r"\['?([\w-]+)'?,",frames):
+            file=f'media/{name}.webp'
+            with Image.open(root/file) as im:
+                im.thumbnail((200,160),Image.Resampling.LANCZOS)
+                buf=io.BytesIO()
+                im.save(buf,'WEBP',quality=48)
+                previews[file]='data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode()
+        assert len(previews)==14
+        code=code.replace('const stillPreviews = {}','const stillPreviews = '+json.dumps(previews))
     if path.suffix=='.css':
         return '<style>'+code+'</style>'
     assert '</script' not in code.lower()

@@ -9,6 +9,9 @@ const frames = [
  [[189,'雪夜','Snowy night'],[194,'春庭','Courtyard'],[188,'诀别','Farewell']],
  [['outrun-scene','场景','Scene'],['outrun-map','地图','Map']]
 ]
+// Home stills have their own captions, independent of gallery replacements.
+const stillSrc = id => 'media/'+id+'.webp'
+const stillPreviews = {}
 let frame=0
 let en = Number(new URLSearchParams(location.search).get('lang')==='en')
 let slide=0, gallery=[], current=0, active, page='', originScroll=0
@@ -112,7 +115,7 @@ function home(){
  return `<section class="hero" id="works" aria-label="${t('精选作品','Selected works')}">
   <div class="folio">
   <div class="feature" aria-live="polite"></div>
-  <div class="folds">${featured.map((w,i)=>`<button data-slide="${i}" class="fold" aria-label="${label(w.title)}"><img src="${i===slide?src(frames[i][0][0]):foldSrc(i)}" alt="" decoding="async"${i===slide?' fetchpriority="high"':''}><span>${label(w.title)}</span></button>`).join('')}</div>
+  <div class="folds">${featured.map((w,i)=>`<button data-slide="${i}" class="fold" aria-label="${label(w.title)}"><img src="${i===slide?stillSrc(frames[i][0][0]):foldSrc(i)}" alt="" decoding="async"${i===slide?' fetchpriority="high"':''}><span>${label(w.title)}</span></button>`).join('')}</div>
   </div>
   <div class="under">
     <div class="stepper"><button data-step="-1" aria-label="${t('上一部','Previous work')}"></button><span class="position"></span><button data-step="1" aria-label="${t('下一部','Next work')}"></button></div>
@@ -147,9 +150,22 @@ function showSlide(i){
 }
 function showFrame(n){
  frame=n
- const img=$('.still img')
- const next=src(frames[slide][frame][0])
- if(img.getAttribute('src')!==next)img.src=next
+ let img=$('.still img')
+ const next=stillSrc(frames[slide][frame][0])
+ if(img.getAttribute('src')!==next||!img.naturalWidth){
+  const tiny=stillPreviews[next]
+  if(tiny){
+   // Replace the element so an older pending download cannot keep its pixels on screen.
+   const fresh=img.cloneNode(false)
+   fresh.removeAttribute('src')
+   fresh.style.background='center / cover no-repeat url('+tiny+')'
+   fresh.onload=()=>fresh.style.background=''
+   fresh.onerror=()=>{fresh.onerror=null;fresh.src=tiny}
+   fresh.src=next
+   img.replaceWith(fresh)
+   img=fresh
+  }else img.src=next
+ }
  document.querySelectorAll('[data-frame]').forEach((b,j)=>b.setAttribute('aria-pressed',n===j))
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)img.animate([{opacity:.6},{opacity:1}],{duration:500})
 }

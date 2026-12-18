@@ -43,6 +43,7 @@
   root.querySelectorAll?.('img,video[poster]').forEach(updateImage)
  }
  const updateImage=img=>{
+  if(img.closest('[data-slide]'))return
   const attr=img.matches('video')?'poster':'src',src=img.getAttribute(attr),next=data.images[src]
   if(next)img.setAttribute(attr,next)
  }
