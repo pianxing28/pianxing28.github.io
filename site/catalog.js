@@ -69,6 +69,16 @@ const films={
  outrun:[['outrun','实机演示','Gameplay','01:08']],
  canary:[['canary','实机演示','Gameplay','03:01']]
 }
+// Keys match the local filenames in films. Missing entries keep local playback.
+const youtubeVideos=Object.freeze({
+ blade:'https://youtu.be/Mt4NtD6YkCQ',
+ 'blade-voice':'https://youtu.be/oSwuKdcDIKk',
+ 'qing-full':'https://youtu.be/rtib-W1zpxs',
+ 'hills-full':'https://youtu.be/hYZj8zwMfmU',
+ 'enough-full':'https://youtu.be/7THZoknafH8',
+ enough:'https://youtu.be/B0wNVxU3Lxo'
+})
+const filmUrl=(slug,index=0)=>youtubeVideos[films[slug]?.[index]?.[0]]
 for(const w of works){
  const film=films[w.slug]?.[0]
  if(film){ w.video=film.slice(1,3);w.duration=film[3] }

@@ -14,7 +14,7 @@ img,video{display:block;width:100%}
 a,button,img{transition:color .25s,opacity .3s,transform .55s}
 :focus-visible{outline:2px solid var(--rust);outline-offset:4px}
 ::selection{color:#3D3B4F;background:#D7C6AA}
-header,footer,.bar,.controls,.caption,.detailHead,.further,.heading,.name,nav,.actions,.actions button{display:flex;justify-content:space-between;align-items:center}
+header,footer,.bar,.controls,.caption,.detailHead,.further,.heading,.name,nav,.actions,.actions :is(button,.film-action){display:flex;justify-content:space-between;align-items:center}
 header,footer,.hero,.block,article{width:var(--width);margin:auto}
 header{min-height:clamp(84px,7vw,116px);border-bottom:1px solid var(--line);gap:clamp(22px,3vw,56px);position:relative}
 .name{gap:16px;line-height:1.2}
@@ -35,10 +35,10 @@ small{font:400 .875rem/1.55 var(--sans);color:var(--muted);display:block;letter-
 .intro em{display:block;font:italic clamp(1.15rem,1.65vw,1.9rem)/1.35 var(--roman);color:#5C4F55}
 .intro p{margin-top:clamp(24px,2.4vw,44px);color:#5C4F55;line-height:2;max-width:19em;letter-spacing:.025em;text-wrap:pretty}
 .actions{justify-content:flex-start;flex-wrap:wrap;gap:12px clamp(18px,2vw,36px);margin-top:clamp(24px,2.6vw,48px);letter-spacing:.02em}
-.actions button{gap:11px;background:var(--rust);color:#EFEEEF;min-height:46px;padding:0 19px;transition:background .3s}
-.actions button:hover{background:var(--ink)}
+.actions :is(button,.film-action){gap:11px;background:var(--rust);color:#EFEEEF;min-height:46px;padding:0 19px;transition:background .3s}
+.actions :is(button,.film-action):hover{background:var(--ink)}
 .actions time{opacity:.74;font-size:.8rem;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.actions a{border-bottom:1px solid #646873;padding-block:3px}
+.actions .details-link{border-bottom:1px solid #646873;padding-block:3px}
 .play{display:grid;place-items:center}
 .play:before{content:"";width:0;height:0;border:5px solid transparent;border-left:8px solid currentColor;border-right:0;transform:translateX(1px)}
 @keyframes appear{from{opacity:.65}to{opacity:1}}
@@ -106,7 +106,7 @@ html:lang(en) .intro em,html:lang(en) .heading small,html:lang(en) .work small{f
 html:lang(en) h1,html:lang(en) h2,html:lang(en) h3{letter-spacing:0}
 @media(max-width:1120px){
  .intro{padding-left:0}
- .actions button{padding-inline:14px;gap:8px}
+ .actions :is(button,.film-action){padding-inline:14px;gap:8px}
  .intro p{line-height:1.8}
  .intro h1:not(.hamlet):lang(zh-CN){font-size:4.95vw}
 }

@@ -3,13 +3,14 @@ let stopFilm=()=>{}
 function cinema(w){
  const list=films[w.slug]
  return `<div data-slug="${w.slug}" class="cinema ${list.length>1?'dual':''}">
- <div class="projection"><video controls playsinline preload="metadata" poster="${src(w.cover)}"></video>
+ <div class="projection"><video controls playsinline preload="none" poster="${src(w.cover)}"></video>
  <output hidden></output></div>
  ${list.length===1?'':`<aside><strong>${t('点击月亮切换影片','Select a moon to switch films')}</strong>
- ${list.map(([key,cn,eng,duration],i)=>`<button type="button" data-film="${i}"><i></i><span>${t(cn,eng)}<time>${duration}</time></span></button>`).join('')}</aside>`}
+ ${list.map(([key,cn,eng,duration],i)=>filmControl(w,i,'class="cinema-choice"',`<i></i><span>${t(cn,eng)}<time>${duration}</time></span>`,`data-film="${i}"`)).join('')}</aside>`}
  </div>`
 }
 function playFilm(w,index){
+ if(filmUrl(w.slug,index))return
  stopFilm()
  const list=films[w.slug]
  const [key,cn,eng]=list[index]

@@ -16,11 +16,11 @@ jobs:
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          cat parts/hills.[0-3] > site/media/hills-full.mp4
-          sha256sum -c parts/check.sha256
+      - name: Stage website and local gameplay videos
+        run: |
+          rsync -a --include='/media/outrun.mp4' --include='/media/canary.mp4' --exclude='*.mp4' site/ pages-dist/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: pages-dist
       - uses: actions/deploy-pages@v4
         id: publish

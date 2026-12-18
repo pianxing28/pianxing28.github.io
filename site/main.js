@@ -63,15 +63,29 @@ const teasers = [
 ]
 const picture = (id,alt,eager=false) => `<img src="${src(id)}" alt="${alt}" ${eager?'fetchpriority="high"':'loading="lazy"'} decoding="async">`
 const play = '<i class="play" aria-hidden="true"></i>'
+function filmControl(w,index,attrs,content,fallback){
+ const url=filmUrl(w.slug,index)
+ return url
+  ? `<a ${attrs} href="${url}" target="_blank" rel="noopener noreferrer">${content}</a>`
+  : `<button type="button" ${attrs} ${fallback??`data-play="${w.slug}" data-film-index="${index}"`}>${content}</button>`
+}
+function filmLabel(w,index){
+ const [,cn,eng,duration]=films[w.slug][index]
+ return t('播放','Play ')+label(w.title)+' · '+t(cn,eng)+' · '+duration
+}
+function filmActions(w){
+ return films[w.slug].map(([,cn,eng,duration],i)=>filmControl(w,i,'class="film-action"',
+  `${play}${t('播放','Play ')}${t(cn,eng)}<time>${duration}</time>`)).join('')
+}
 function card(w){
- const group=categoryFor(w).id
- const playLabel=t('播放','Play ')+label(w.title)
  return `<div class="work">
   <div class="frame">${picture(w.cover,'')}</div>
   <div class="caption"><h3><a href="#${w.slug}">${label(w.title)}</a></h3>
-  ${films[w.slug]?`<button class="watch" data-play="${w.slug}" aria-label="${playLabel}" title="${playLabel}">${play}</button>`:''}
+  ${w.video?filmControl(w,0,`class="watch" aria-label="${filmLabel(w,0)}" title="${filmLabel(w,0)}"`,play):''}
   <span>${label(w.genre)}</span></div>
-  <small>${w.title[1-en]}</small></div>`
+  <small>${w.title[1-en]}</small>
+  ${films[w.slug]?.slice(1).map(([,cn,eng,duration],i)=>filmControl(w,i+1,'class="card-film"',
+   `${play}${t(cn,eng)} <time>${duration}</time>`)).join('')||''}</div>`
 }
 function collection(group){
  return `<section class="block category" id="${group.id}">${heading(group.id,...group.name)}
@@ -115,8 +129,8 @@ function showSlide(i){
  <em>${w.slug==='outrun'?author():w.title[1-en]}</em>
  <p>${label(teasers[slide])}</p>
  <div class="actions">
- ${w.video?`<button data-play="${w.slug}">${play}${t('播放','Play ')}${label(w.video)}<time>${w.duration}</time></button>`:`<button data-gallery="0">${t('浏览原画','View artwork')}</button>`}
- <a href="#${w.slug}">${t('作品详情','Project details')}</a></div></div>`
+ ${w.video?filmActions(w):`<button data-gallery="0">${t('浏览原画','View artwork')}</button>`}
+ <a class="details-link" href="#${w.slug}">${t('作品详情','Project details')}</a></div></div>`
  document.querySelectorAll('[data-slide]').forEach((b,j)=>{
   b.setAttribute('aria-pressed',slide===j)
   b.classList.toggle('still',slide===j)
@@ -201,6 +215,16 @@ function showMagazine(index){
  if(index!==0)spread.animate?.([{opacity:.55,transform:'translateX(5px)'},{opacity:1,transform:'translateX(0)'}],
   {duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:220})
 }
+function detailScreen(w){
+ if(w.slug==='hamlet')return hamletStage()
+ const poster=picture(w.cover,label(w.title),true)
+ if(!w.video)return `<button class="screen" data-gallery="0">${poster}</button>`
+ const primary=filmControl(w,0,'class="screen"',
+  `${poster}<span>${play}${label(w.video)}　${w.duration}</span>`)
+ const secondary=films[w.slug].slice(1).map(([,cn,eng,duration],i)=>
+  filmControl(w,i+1,'class="film-action"',`${play}${t(cn,eng)}<time>${duration}</time>`)).join('')
+ return secondary?`<div>${primary}<div class="actions film-alternatives">${secondary}</div></div>`:primary
+}
 function detail(w){
  const group=categoryFor(w)
  const next=findWork(group.items[(group.items.indexOf(w.slug)+1)%group.items.length])
@@ -223,8 +247,7 @@ function detail(w){
  <a class="back" href="#${back}">${t('返回','Back to ')+label(group.name)}</a>
  <div><small>${author()}　/　${label(w.genre)}</small><h1>${label(w.title)}</h1><em>${w.title[1-en]}</em></div>
  ${w.role?`<p>${label(w.role)}</p>`:''}</div>
- ${w.slug==='hamlet'?hamletStage():`<button class="screen" ${w.video?'data-play':'data-gallery="0"'}>${picture(w.cover,label(w.title),true)}
- ${w.video?`<span>${play}${label(w.video)}　${w.duration}${films[w.slug].length===2?t('　·　可切换影片','　·　2 videos'):''}</span>`:''}</button>`}
+ ${detailScreen(w)}
  ${w.download?`<a class="download" href="https://github.com/HDTHDT/HDTHDT.github.io/releases/download/v1.0.0/${w.download}">${t('下载 Windows 试玩版','Download Windows demo')}</a>`:''}
  ${pageList(w)}
  ${w.description?`<section class="story"><h2>${w.lead?label(w.lead):t('作品简介','About the work')}</h2><p>${label(w.description)}</p></section>`:''}
@@ -294,7 +317,7 @@ function openMedia(video,i,slug,images){
  if(video){
   dialog.classList.add('watching')
   stage.innerHTML=cinema(w)
-  playFilm(w,0)
+  playFilm(w,i)
  }else{gallery=images||[w.cover,...w.gallery];viewImage(i)}
  $('.controls').hidden=video||gallery.length<2
  dialog.showModal()
@@ -350,7 +373,7 @@ $('#lang').onclick=()=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,a')
  if(!b)return
- if(b.hasAttribute('data-play'))openMedia(true,0,b.dataset.play)
+ if(b.hasAttribute('data-play'))openMedia(true,Number(b.dataset.filmIndex||0),b.dataset.play)
  if(b.dataset.gallery!==undefined)openMedia(false,Number(b.dataset.gallery))
  if(b.dataset.magazineStep)showMagazine(magazinePage+Number(b.dataset.magazineStep))
  if(b.hasAttribute('data-magazine-open'))openMedia(false,magazinePage,active.slug,magazinePages)
