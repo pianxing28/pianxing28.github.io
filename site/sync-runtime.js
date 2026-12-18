@@ -55,11 +55,8 @@
   queueMicrotask(()=>{
    scheduled=false
    const roots=[...added];added.clear()
-   roots.forEach(root=>apply(root))
+   roots.filter(root=>root.isConnected).forEach(apply)
   })
  })
  observer.observe(document.body,{childList:true,subtree:true})
- window.addEventListener('hashchange',()=>{
-  if(!editing)apply(document.querySelector('main'))
- })
 })()

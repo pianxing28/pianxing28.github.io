@@ -20,7 +20,7 @@ const moon = (() => {
  }
  // Build the mottled mineral surface only once. The lighting moves over it.
  for(let cells=4;cells<=128;cells*=2){
-  const stride=cells+1
+  const stride=cells+1, amplitude=85/Math.pow(cells,.34)
   const noise=Float32Array.from({length:stride*stride},()=>random()-.5)
   for(let y=0;y<size;y++){
    const v=y*cells/size, sy=smooth(v%1)
@@ -29,7 +29,7 @@ const moon = (() => {
     const k=Math.floor(v)*stride+Math.floor(u)
     const a=noise[k]*(1-sx)+noise[k+1]*sx
     const b=noise[k+stride]*(1-sx)+noise[k+stride+1]*sx
-    relief[y*size+x]+=(a*(1-sy)+b*sy)*85/Math.pow(cells,.34)
+    relief[y*size+x]+=(a*(1-sy)+b*sy)*amplitude
    }
   }
  }
@@ -64,7 +64,9 @@ const moon = (() => {
   const name=names[Math.round(target*8)%8]
   const action=paused?(en?'Resume starlight':'恢复星芒'):(en?'Pause starlight':'暂停星芒')
   const text=motion.matches?name:name+' · '+action
-  dial.querySelector('.moon-hint').textContent=text
+  const hint=dial.querySelector('.moon-hint')
+  if(hint.textContent===text)return
+  hint.textContent=text
   dial.setAttribute('aria-label',text)
   dial.setAttribute('aria-disabled',String(motion.matches))
   dial.toggleAttribute('data-still',paused||motion.matches)

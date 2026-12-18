@@ -15,7 +15,11 @@ let slide=0, gallery=[], current=0, active, page='', originScroll=0
 const t = (zh,english)=>en?english:zh
 const author = ()=>t('片杏','Jingwen XIONG')
 const label = pair => pair[en]
-const src = n => 'media/'+n+'.webp'
+const src = n => {
+ const path='media/'+n+'.webp'
+ return window.PIANXING_SYNC?.images[path] || path
+}
+const foldSrc = i => src(i===1?249:frames[i][0][0]).replace(/\.webp$/,'-fold.webp')
 const phases = {
  works:[.16,.285,.42,.58,.84],
  films:.36, games:.58, archive:.75,
@@ -93,7 +97,7 @@ function home(){
  return `<section class="hero" id="works" aria-label="${t('精选作品','Selected works')}">
   <div class="folio">
   <div class="feature" aria-live="polite"></div>
-  <div class="folds">${featured.map((w,i)=>`<button data-slide="${i}" class="fold" aria-label="${label(w.title)}">${picture(w.slug==="hills"?249:frames[i][0][0],'',true)}<span>${label(w.title)}</span></button>`).join('')}</div>
+  <div class="folds">${featured.map((w,i)=>`<button data-slide="${i}" class="fold" aria-label="${label(w.title)}"><img src="${i===slide?src(frames[i][0][0]):foldSrc(i)}" alt="" decoding="async"${i===slide?' fetchpriority="high"':''}><span>${label(w.title)}</span></button>`).join('')}</div>
   </div>
   <div class="under">
     <div class="stepper"><button data-step="-1" aria-label="${t('上一部','Previous work')}"></button><span class="position"></span><button data-step="1" aria-label="${t('下一部','Next work')}"></button></div>
@@ -117,7 +121,9 @@ function showSlide(i){
   b.setAttribute('aria-pressed',slide===j)
   b.classList.toggle('still',slide===j)
   b.setAttribute('aria-label',label(featured[j].title)+(slide===j?t('，打开详情',', open details'):''))
-  if(slide!==j) b.querySelector('img').src=src(featured[j].slug==="hills"?249:frames[j][0][0])
+  const img=b.querySelector('img')
+  img.fetchPriority=slide===j?'high':'auto'
+  if(slide!==j&&img.getAttribute('src')!==foldSrc(j))img.src=foldSrc(j)
  })
  $('.position').innerHTML=`<b>${String(slide+1).padStart(2,'0')}</b><i style="--offset:${slide*100}%"></i>05`
  $('.strip').innerHTML=`<small>${t('选帧','Stills')}</small>${frames[slide].map(([id,cn,eng],n)=>`<button data-frame="${n}">${t(cn,eng)}</button>`).join('')}<button class="go-note" data-read>${t('翻开手记','Read notes')}</button>`
@@ -127,7 +133,8 @@ function showSlide(i){
 function showFrame(n){
  frame=n
  const img=$('.still img')
- img.src=src(frames[slide][frame][0])
+ const next=src(frames[slide][frame][0])
+ if(img.getAttribute('src')!==next)img.src=next
  document.querySelectorAll('[data-frame]').forEach((b,j)=>b.setAttribute('aria-pressed',n===j))
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)img.animate([{opacity:.6},{opacity:1}],{duration:500})
 }
