@@ -14,14 +14,23 @@
   let scope=root===main?(document.body.dataset.project||'home'):root.localName==='dialog'?(root.classList.contains('index-view')?'index':root.classList.contains('reading')?'excerpt':root.querySelector('.cinema')?.dataset.slug||'gallery'):root.id||root.localName
   let state=''
   const feature=el.closest('.feature,.strip,.position')
-  if(feature){const href=feature.querySelector('h1 a')?.getAttribute('href');state=href?.slice(1)||''}
+  if(feature){
+   const href=feature.querySelector('h1 a')?.getAttribute('href')||document.querySelector('.feature h1 a')?.getAttribute('href')
+   state=href?.slice(1)||''
+  }
   const comment=el.closest('.comment,.leaf')
   if(comment)state=String([...document.querySelectorAll('[data-leaf]')].findIndex(x=>x.getAttribute('aria-pressed')==='true'))
   const lang=document.documentElement.lang==='en'?1:0
   return `${lang}|${scope}|${state}|${pathOf(node,root)}|${value}`
  }
  const editing=document.currentScript.hasAttribute('data-editor')
- const lookup=k=>data.texts[k]??textByPosition[k?.split('|').slice(0,4).join('|')]
+ const lookup=k=>{
+  const pos=k?.split('|').slice(0,4).join('|')
+  const saved=data.texts[k]??textByPosition[pos]
+  if(saved!==undefined)return saved
+  // A removed Borrowed Blade notebook caption must not reappear in English.
+  if(/^1\|blade\|[0-3]\|/.test(pos)&&textByPosition['0'+pos.slice(1)]==='')return ''
+ }
  if(editing)window.pianxingEditorBaseline=lookup
  const apply=root=>{
   if(!editing){

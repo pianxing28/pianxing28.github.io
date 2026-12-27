@@ -221,9 +221,13 @@ function showMagazine(index){
  const reader=$('#faces-magazine')
  if(!reader)return
  magazinePage=Math.max(0,Math.min(index,magazinePages.length-1))
- const spread=reader.querySelector('img')
- spread.src=magazinePages[magazinePage]
+ const previous=reader.querySelector('img')
+ const spread=previous.cloneNode(false)
+ const file=magazinePages[magazinePage]
+ spread.src=preview(file)
+ if(spread.getAttribute('src')!==file)spread.onerror=()=>{spread.onerror=null;spread.src=file}
  spread.alt=t('天生多面 · 跨页 ','SHE of Thousand Faces · Spread ')+(magazinePage+1)
+ previous.replaceWith(spread)
  reader.querySelector('output').textContent=(magazinePage+1)+' / '+magazinePages.length
  reader.querySelector('[data-magazine-step="-1"]').disabled=magazinePage===0
  reader.querySelector('[data-magazine-step="1"]').disabled=magazinePage===magazinePages.length-1
